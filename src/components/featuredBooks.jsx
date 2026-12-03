@@ -33,7 +33,6 @@ const Featured = async () => {
                 </span>
 
                 <span className="text-sm text-gray-500">
-                  Copies: {book.totalCopies}
                 </span>
               </div>
 
@@ -42,10 +41,6 @@ const Featured = async () => {
               </h2>
 
               <p className="text-sm text-gray-500 mb-3">By {book.authorName}</p>
-
-              <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">
-                {book.shortDescription}
-              </p>
 
               <button className="mt-5 w-full bg-[#07883f] hover:bg-green-700 text-white font-semibold py-2.5 rounded-lg transition duration-300">
                 View Details
