@@ -1,8 +1,17 @@
+'use client'
 import React from 'react';
 import Link from 'next/link';
 
 
 const Page = () => {
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const user = Object.fromEntries(formData.entries());
+  }
+
     return (
         <div className="min-h-screen bg-[#f0f5f0] px-4 pt-6 pt-20 text-[18px]">
       <div className="mx-auto max-w-md">
@@ -37,7 +46,7 @@ const Page = () => {
               />
             </div>
 
-            <button
+            <button onClick={handleSubmit}
               type="submit"
               className="btn mt-1 w-full border-none bg-[#07883f] text-white hover:bg-[#067535]"
             >

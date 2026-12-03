@@ -1,15 +1,14 @@
 import React from 'react';
+import Link from 'next/link';
 
 const Signup = () => {
 
-    const handleOnClick = (e) => {
-        e.Signup
-    }
-
     return (
-        <div>
-            <button className="btn btn-primary">Sign Up</button>
-        </div>
+        <Link href="/signup">
+            <div>
+                <button className="btn btn-primary">Sign Up</button>
+            </div>
+        </Link>
     );
 };
 

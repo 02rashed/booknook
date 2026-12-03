@@ -1,7 +1,18 @@
+'use client'
 import React from 'react';
 import Link from 'next/link';
 
 const Page = () => {
+
+    const handleSubmit = async(e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const user = Object.fromEntries(formData.entries());
+    console.log(user);
+  };
+    
+
     return (
         <div className="min-h-screen bg-[#f0f5f0] px-4 pt-6 pt-20 text-[18px]">
       <div className="mx-auto max-w-md">
@@ -13,7 +24,19 @@ const Page = () => {
         </div>
 
         <div className="rounded-2xl border border-[#e1e9e2] bg-[#fbfdfb] p-6">
-          <form className="space-y-3">
+          <form className="space-y-3" onSubmit={handleSubmit}>
+            
+            <div>
+              <label className="mb-1 block">Name</label>
+              <input
+                type="text"
+                name="name"
+                placeholder="Your Name"
+                className="input w-full bg-transparent"
+                required
+              />
+            </div>
+            
             <div>
               <label className="mb-1 block">Email</label>
               <input
@@ -90,6 +113,6 @@ const Page = () => {
       </div>
     </div>
     );
-};
+  };
 
 export default Page;
