@@ -1,3 +1,4 @@
+import Link from "next/link";
 
 const Page = async () => {
     const allbooks = await fetch('http://localhost:5000/allbooks');
@@ -50,11 +51,11 @@ const Page = async () => {
                             <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">
                                 {book.shortDescription}
                             </p>
-
-                            <button className="mt-5 w-full bg-[#07883f] hover:bg-green-700 text-white font-semibold py-2.5 rounded-lg transition duration-300">
-                                View Details
-                            </button>
-
+                            <Link href={`/books/${book._id}`}>
+                                <button className="mt-5 w-full bg-[#07883f] hover:bg-green-700 cursor-pointer text-white font-semibold py-2.5 rounded-lg transition duration-300">
+                                    View Details
+                                </button>
+                            </Link>
                         </div>
                     </div>
                 ))}

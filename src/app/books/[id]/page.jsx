@@ -74,7 +74,6 @@ const Page = async ({ params }) => {
             <p className="text-gray-600 leading-7">{book.shortDescription}</p>
           </div>
 
-          {/* Add to My Books Button */}
           <button
             disabled={book.totalCopies <= 0}
             className="w-full bg-[#07883f] hover:bg-green-700 disabled:bg-gray-400 text-white font-semibold py-4 rounded-lg transition duration-300 flex items-center justify-center gap-3"
@@ -93,7 +92,7 @@ const Page = async ({ params }) => {
               <path d="M12 5v14M5 12h14" />
             </svg>
 
-            {book.totalCopies > 0 ? "Add to My Books" : "Unavailable"}
+            {book.totalCopies > 0 ? "Borrow Book" : "Unavailable"}
           </button>
 
           <p className="text-center text-sm text-gray-400 mt-4">

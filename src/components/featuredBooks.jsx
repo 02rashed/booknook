@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from "react";
 
 const Featured = async () => {
@@ -41,10 +42,11 @@ const Featured = async () => {
               </h2>
 
               <p className="text-sm text-gray-500 mb-3">By {book.authorName}</p>
-
-              <button className="mt-5 w-full bg-[#07883f] hover:bg-green-700 text-white font-semibold py-2.5 rounded-lg transition duration-300">
+            <Link href={`/books/${book._id}`}>
+              <button className="mt-5 w-full bg-[#07883f] hover:bg-green-700 cursor-pointer text-white font-semibold py-2.5 rounded-lg transition duration-300">
                 View Details
               </button>
+            </Link>
             </div>
           </div>
         ))}

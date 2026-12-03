@@ -1,6 +1,8 @@
 'use client'
 import React from 'react';
 import Link from 'next/link';
+import { authClient } from '@/lib/auth-client';
+import { redirect } from 'next/navigation';
 
 const Page = () => {
 
@@ -10,6 +12,16 @@ const Page = () => {
     const formData = new FormData(e.target);
     const user = Object.fromEntries(formData.entries());
     console.log(user);
+
+    const {data, error} = await authClient.signUp.email({
+      ...user,
+    });
+    if(data){
+      redirect('/');
+    }
+    if(error){
+      console.log(error);
+    }
   };
     
 
@@ -54,16 +66,6 @@ const Page = () => {
                 type="password"
                 name="password"
                 placeholder="At least 8 characters"
-                className="input w-full bg-transparent"
-                required
-              />
-            </div>
-            <div>
-              <label className="mb-1 block">Confirm Password</label>
-              <input
-                type="password"
-                name="confirmPassword"
-                placeholder="Confirm your password"
                 className="input w-full bg-transparent"
                 required
               />

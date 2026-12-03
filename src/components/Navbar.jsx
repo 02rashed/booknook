@@ -1,15 +1,24 @@
+
 "use client";
 
-import Signup from '@/components/signup';
-import Signin from '@/components/signin';
+import Signup from "@/components/signup";
+import Signin from "@/components/signin";
 import Link from "next/link";
-import Image from 'next/image';
-import { usePathname } from "next/navigation";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
+import { redirect } from "next/navigation";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
   const pathname = usePathname();
+  const router = useRouter();
+
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
 
   const navLinks = [
     { name: "Home", href: "/" },
@@ -19,31 +28,75 @@ const Navbar = () => {
     { name: "My Borrows", href: "/borrows" },
   ];
 
-  const isActive = (path) => pathname === path;
+  const handleLogout = async () => {
+    await authClient.signOut();
+    router.push("/login");
+    router.refresh();
+  };
 
-  return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
-          
-          {/* Logo & Brand */}
-          <div className="flex items-center">
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold text-indigo-600">
-              <Image src="/logo.png" height={28} width={28} alt="logo" className="w-auto h-auto" />
-              <span>BookNook</span> 
-            </Link>
+  const renderProfile = () => (
+    <div className="relative">
+      <button
+        onClick={() => setProfileOpen(!profileOpen)}
+        className="w-10 h-10 rounded-full bg-[#07883f] cursor-pointer text-white font-bold overflow-hidden flex items-center justify-center"
+      >
+        {user?.image ? (
+          <img
+            src={user.image}
+            alt="Profile"
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          user?.name?.charAt(0).toUpperCase()
+        )}
+      </button>
+
+      {profileOpen && (
+        <div className="absolute right-0 mt-3 w-56 bg-white shadow-xl rounded-xl border p-3 z-50">
+
+          <div className="border-b pb-3 mb-2">
+            <p className="font-semibold text-gray-800">{user?.name}</p>
+            <p className="text-xs text-gray-500">{user?.email}</p>
           </div>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center space-x-1">
+          <Link
+            href="/myprofile"
+            onClick={() => setProfileOpen(false)}
+            className="block p-2 hover:bg-green-50 rounded-lg"
+          >
+            Edit Profile
+          </Link>
+
+          <button
+            onClick={handleLogout}
+            className="w-full text-left p-2 text-red-500 cursor-pointer hover:bg-red-50 rounded-lg"
+          >
+            Logout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <nav className="sticky top-0 z-50 bg-white border-b shadow-sm">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex justify-between items-center h-16">
+
+          <Link href="/" className="flex items-center gap-2 text-xl font-bold text-[#07883f]">
+            <Image src="/logo.png" width={28} height={28} alt="logo" />
+            BookNook
+          </Link>
+
+          <div className="hidden md:flex items-center gap-2">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  isActive(link.href)
-                    ? "text-indigo-600 bg-indigo-50 font-semibold"
-                    : "text-gray-700 hover:text-indigo-600 hover:bg-gray-50"
+                className={`px-3 py-2 rounded-md text-sm ${
+                  pathname === link.href
+                    ? "bg-green-50 text-[#07883f] font-semibold"
+                    : "text-gray-700 hover:text-[#07883f]"
                 }`}
               >
                 {link.name}
@@ -51,67 +104,34 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* Desktop Auth Buttons */}
           <div className="hidden md:flex items-center gap-3">
-            <Signin />
-            <Signup />
+            {user ? renderProfile() : <><Signin /><Signup /></>}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex items-center md:hidden">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-md text-gray-700 hover:text-indigo-600 hover:bg-gray-100 focus:outline-none"
-              aria-expanded="false"
-            >
-              <span className="sr-only">Open main menu</span>
-              {!isOpen ? (
-                <svg
-                  className="block h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              ) : (
-                <svg
-                  className="block h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              )}
-            </button>
-          </div>
-
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden text-2xl"
+          >
+            {isOpen ? "✕" : "☰"}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
       {isOpen && (
-        <div className="md:hidden bg-white border-b border-gray-200 px-4 pt-2 pb-4 space-y-2">
+        <div className="md:hidden p-4 border-t space-y-2">
           {navLinks.map((link) => (
             <Link
               key={link.name}
               href={link.href}
               onClick={() => setIsOpen(false)}
-              className={`block px-3 py-2 rounded-md text-base font-medium ${
-                isActive(link.href)
-                  ? "text-indigo-600 bg-indigo-50 font-semibold"
-                  : "text-gray-700 hover:text-indigo-600 hover:bg-gray-50"
-              }`}
+              className="block p-2 rounded hover:bg-green-50"
             >
               {link.name}
             </Link>
           ))}
-          <div className="pt-4 border-t border-gray-100 flex flex-col gap-2">
-            <Signin />
-            <Signup />
+
+          <div className="border-t pt-3">
+            {user ? renderProfile() : <><Signin /><Signup /></>}
           </div>
         </div>
       )}

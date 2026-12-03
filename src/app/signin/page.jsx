@@ -1,29 +1,39 @@
-'use client'
-import React from 'react';
-import Link from 'next/link';
-
+"use client";
+import React from "react";
+import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
+import { redirect } from "next/navigation";
 
 const Page = () => {
-
-  const handleSubmit = (e) => {
+ const handleSubmit = async(e) => {
     e.preventDefault();
     
     const formData = new FormData(e.target);
     const user = Object.fromEntries(formData.entries());
-  }
+    const { data, error } = await authClient.signIn.email({
+      ...user,
+    });
+    if (data) {
+      redirect("/");
+    }
+    if (error) {
+      console.log(error);
+    }
+  };
 
-    return (
-        <div className="min-h-screen bg-[#f0f5f0] px-4 pt-6 pt-20 text-[18px]">
+  return (
+    <div className="min-h-screen bg-[#f0f5f0] px-4 pt-6 pt-20 text-[18px]">
       <div className="mx-auto max-w-md">
         <div className="mb-6 text-center">
           <h1 className="text-3xl font-bold">Sign In</h1>
           <p className="mt-1 text-[#829087]">
-            Sign in to your account to manage your book collection and explore new titles.
+            Sign in to your account to manage your book collection and explore
+            new titles.
           </p>
         </div>
 
         <div className="rounded-2xl border border-[#e1e9e2] bg-[#fbfdfb] p-6">
-          <form className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label className="mb-1 block">Email</label>
               <input
@@ -46,7 +56,7 @@ const Page = () => {
               />
             </div>
 
-            <button onClick={handleSubmit}
+            <button
               type="submit"
               className="btn mt-1 w-full border-none bg-[#07883f] text-white hover:bg-[#067535]"
             >
@@ -70,7 +80,7 @@ const Page = () => {
             <button className="btn btn-outline text-blue-500 btn-sm py-5">
               ◉ GitHub
               <br />
-                Sign in with GitHub
+              Sign in with GitHub
             </button>
           </div>
 
@@ -89,7 +99,7 @@ const Page = () => {
         </div>
       </div>
     </div>
-    );
+  );
 };
 
 export default Page;
