@@ -1,3 +1,4 @@
+import BorrowNow from "@/components/myborrow";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
@@ -8,9 +9,7 @@ const Page = async ({ params }) => {
   if (!res.ok) {
     notFound();
   }
-
   const book = await res.json();
-  console.log(book);
 
   return (
     <div className="max-w-7xl mx-auto px-5 py-12">
@@ -73,28 +72,7 @@ const Page = async ({ params }) => {
 
             <p className="text-gray-600 leading-7">{book.shortDescription}</p>
           </div>
-
-          <button
-            disabled={book.totalCopies <= 0}
-            className="w-full bg-[#07883f] hover:bg-green-700 disabled:bg-gray-400 text-white font-semibold py-4 rounded-lg transition duration-300 flex items-center justify-center gap-3"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-
-            {book.totalCopies > 0 ? "Borrow Book" : "Unavailable"}
-          </button>
-
+                <BorrowNow book={book} />
           <p className="text-center text-sm text-gray-400 mt-4">
             Discover your next favorite read with BookNook.
           </p>
