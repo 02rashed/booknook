@@ -1,11 +1,23 @@
 import BorrowNow from "@/components/myborrow";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 
 const Page = async ({ params }) => {
   const { id } = await params;
 
-  const res = await fetch(`http://localhost:5000/allbooks/${id}`);
+  const jwtToken = await auth.api.getToken({
+    headers: await headers(),
+});
+  console.log("JWT Response:", jwtToken);
+
+  const res = await fetch(`http://localhost:5000/allbooks/${id}`, {
+    headers: {
+        Authorization: `Bearer ${jwtToken?.token}`,
+    },
+    cache: "no-store",
+});
   if (!res.ok) {
     notFound();
   }
