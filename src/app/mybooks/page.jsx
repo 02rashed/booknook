@@ -1,14 +1,14 @@
 import React from "react";
 
 const Page = async () => {
-  const mybook = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/my-books/${userEmail}`);
-  const book = await mybook.json();
+  // const mybook = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/my-books`);
+  // const book = await mybook.json();
   return (
     <div>
       <h1 className=" text-center text-3xl font-bold p-4 pb-20 text-[#07883f]">
         My Books
       </h1>
-      <div className="max-w-7xl mx-auto px-4 pb-10">
+      {/* <div className="max-w-7xl mx-auto px-4 pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {book.map((book) => (
             <div
@@ -65,7 +65,7 @@ const Page = async () => {
             </div>
           ))}
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
