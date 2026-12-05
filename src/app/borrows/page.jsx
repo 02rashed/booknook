@@ -1,25 +1,73 @@
+
 import Link from "next/link";
-import Image from "next/image";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 const Page = async () => {
+  const requestHeaders = await headers();
+
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: requestHeaders,
   });
+
   const user = session?.user;
 
-  const res = await fetch(`http://localhost:5000/my-borrows/${user?.email}`);
+  if (!user) {
+    return (
+      <div className="text-center py-10">
+        Please log in to see your borrowed books.
+      </div>
+    );
+  }
+
+  const res = await fetch(
+    `http://localhost:5000/my-borrows/${encodeURIComponent(user.email)}`,
+    {
+      cache: "no-store",
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch borrowed books");
+  }
+
   const myBorrows = await res.json();
 
   async function handleRemove(formData) {
     "use server";
+
     const borrowId = formData.get("borrowId");
-    await fetch(`http://localhost:5000/my-borrows/${borrowId}`, {
-      method: "DELETE",
-    });
+
+    if (!borrowId) {
+      throw new Error("Borrow ID is missing");
+    }
+
+    const deleteRes = await fetch(
+      `http://localhost:5000/my-borrows/${borrowId}`,
+      {
+        method: "DELETE",
+        cache: "no-store",
+      }
+    );
+
+    const result = await deleteRes.json();
+
+    console.log("Delete response:", result);
+
+    if (!deleteRes.ok) {
+      throw new Error(
+        result.message || "Failed to delete borrowed book"
+      );
+    }
+
+    if (result.deletedCount === 0) {
+      throw new Error("No matching borrowed book found in MongoDB");
+    }
+
     revalidatePath("/borrows");
+    redirect("/borrows");
   }
 
   return (
@@ -62,10 +110,9 @@ const Page = async () => {
               </div>
             </div>
 
-            {/* Bottom Information & Buttons */}
             <div className="border-t px-4 py-3 flex justify-between items-center gap-2">
               <div className="text-sm">
-                <span className="text-gray-500">Copies:</span>
+                <span className="text-gray-500">Copies: </span>
                 <span className="font-semibold text-[#07883f]">
                   {borrow.totalCopies}
                 </span>
@@ -80,7 +127,12 @@ const Page = async () => {
                 </Link>
 
                 <form action={handleRemove}>
-                  <input type="hidden" name="borrowId" value={borrow._id} />
+                  <input
+                    type="hidden"
+                    name="borrowId"
+                    value={String(borrow._id)}
+                  />
+
                   <button
                     type="submit"
                     className="px-3 py-1.5 cursor-pointer text-sm font-medium rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition"
@@ -93,6 +145,7 @@ const Page = async () => {
           </div>
         ))}
       </div>
+
       {myBorrows.length === 0 && (
         <p className="text-center text-gray-500 py-10">
           You haven&apos;t borrowed any books yet.

@@ -1,34 +1,69 @@
 
 "use client";
 
+import { authClient } from "@/lib/auth-client";
+
 export default function AddBookForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const formData = new FormData(e.target);
-    const book = Object.fromEntries(formData.entries());
+    try {
+      const { data, error } = await authClient.token();
 
-    await fetch("http://localhost:5000/allbooks", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(book),
-    });
+      if (error || !data?.token) {
+        console.error("Token Error:", error);
+        alert("Unable to get authentication token");
+        return;
+      }
+      const token = data.token;
+
+      const formData = new FormData(e.target);
+      const book = Object.fromEntries(formData.entries());
+
+      book.totalCopies = Number(book.totalCopies);
+
+      const res = await fetch("http://localhost:5000/allbooks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(book),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        toast.error("Failed to add book.");
+        return;
+      }
+      e.target.reset();
+
+    } catch (error) {
+      toast.error("An error occurred while adding the book.");
+    }
   };
 
   const inputStyle =
     "w-full rounded-xl border border-[#e2d5c2] bg-transparent px-3 py-2 text-base outline-none transition focus:border-[#205438] focus:ring-1 focus:ring-[#205438]";
 
-  const labelStyle = "mb-2 block text-base font-medium text-black";
+  const labelStyle =
+    "mb-2 block text-base font-medium text-black";
 
   return (
     <div className="min-h-screen px-4 py-10 sm:px-8">
-        <h1 className=" text-center text-3xl font-bold p-4 pb-20 text-[#07883f]">Add A Book To The Library</h1>
+
+      <h1 className="text-center text-3xl font-bold p-4 pb-20 text-[#07883f]">
+        Add A Book To The Library
+      </h1>
+
       <div className="mx-auto w-full max-w-3xl">
+
         <form onSubmit={handleSubmit} className="space-y-6">
+
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+
             <div>
               <label className={labelStyle}>Book Title</label>
               <input
@@ -48,10 +83,14 @@ export default function AddBookForm() {
                 required
               />
             </div>
+
           </div>
+
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+
             <div>
               <label className={labelStyle}>Category</label>
+
               <select
                 name="category"
                 className={inputStyle + " bg-white text-black"}
@@ -67,6 +106,7 @@ export default function AddBookForm() {
 
             <div>
               <label className={labelStyle}>Total Copies</label>
+
               <input
                 type="number"
                 name="totalCopies"
@@ -75,9 +115,12 @@ export default function AddBookForm() {
                 required
               />
             </div>
+
           </div>
+
           <div>
             <label className={labelStyle}>Book Image URL</label>
+
             <input
               type="text"
               name="bookImage"
@@ -85,19 +128,25 @@ export default function AddBookForm() {
               className={inputStyle}
             />
           </div>
+
           <div>
             <label className={labelStyle}>Short Description</label>
+
             <textarea
               name="description"
               rows="3"
               className={`${inputStyle} resize-y`}
             />
           </div>
+
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+
             <div>
               <label className={labelStyle}>User Name</label>
+
               <input
                 type="text"
+                name="userName"
                 value="john"
                 readOnly
                 className={`${inputStyle} cursor-not-allowed bg-[#f1e9dc]`}
@@ -106,14 +155,18 @@ export default function AddBookForm() {
 
             <div>
               <label className={labelStyle}>User Email</label>
+
               <input
                 type="email"
+                name="userEmail"
                 value="jhon@gmail.com"
                 readOnly
                 className={`${inputStyle} cursor-not-allowed bg-[#f1e9dc]`}
               />
             </div>
+
           </div>
+
           <button
             type="submit"
             className="btn btn-primary w-full rounded-xl px-4 py-3 font-semibold text-[18px] text-white transition active:scale-[0.99]"
@@ -122,6 +175,7 @@ export default function AddBookForm() {
           </button>
 
         </form>
+
       </div>
     </div>
   );

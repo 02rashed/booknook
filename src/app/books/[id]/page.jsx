@@ -10,7 +10,6 @@ const Page = async ({ params }) => {
   const jwtToken = await auth.api.getToken({
     headers: await headers(),
 });
-  console.log("JWT Response:", jwtToken);
 
   const res = await fetch(`http://localhost:5000/allbooks/${id}`, {
     headers: {
