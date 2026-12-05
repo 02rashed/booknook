@@ -23,7 +23,7 @@ const Page = async () => {
   }
 
   const res = await fetch(
-    `http://localhost:5000/my-borrows/${encodeURIComponent(user.email)}`,
+    `${process.env.NEXT_PUBLIC_API_URL}/my-borrows/${encodeURIComponent(user.email)}`,
     {
       cache: "no-store",
     }
