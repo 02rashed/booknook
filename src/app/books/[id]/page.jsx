@@ -11,7 +11,7 @@ const Page = async ({ params }) => {
     headers: await headers(),
 });
 
-  const res = await fetch(`http://localhost:5000/allbooks/${id}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks/${id}`, {
     headers: {
         Authorization: `Bearer ${jwtToken?.token}`,
     },

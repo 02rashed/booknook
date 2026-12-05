@@ -1,7 +1,7 @@
 import React from "react";
 
 const Page = async () => {
-  const mybook = await fetch("http://localhost:5000/my-books/${userEmail}");
+  const mybook = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/my-books/${userEmail}`);
   const book = await mybook.json();
   return (
     <div>

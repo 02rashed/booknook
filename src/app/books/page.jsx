@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const Page = async () => {
-    const allbooks = await fetch('http://localhost:5000/allbooks');
+    const allbooks = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks`);
     const books = await allbooks.json();
 
     return (

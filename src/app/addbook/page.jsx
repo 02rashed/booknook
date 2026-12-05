@@ -32,7 +32,7 @@ export default function AddBookForm() {
 
       book.totalCopies = Number(book.totalCopies);
 
-      const res = await fetch("http://localhost:5000/allbooks", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/allbooks`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
