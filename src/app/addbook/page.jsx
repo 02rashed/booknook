@@ -2,20 +2,29 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+// import { toast } from "react-hot-toast";
 
 export default function AddBookForm() {
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
+      if (!user) {
+        toast.error("Please log in first.");
+        return;
+      }
+
       const { data, error } = await authClient.token();
 
       if (error || !data?.token) {
         console.error("Token Error:", error);
-        alert("Unable to get authentication token");
+        toast.error("Unable to get authentication token");
         return;
       }
+
       const token = data.token;
 
       const formData = new FormData(e.target);
@@ -35,13 +44,11 @@ export default function AddBookForm() {
       const result = await res.json();
 
       if (!res.ok) {
-        toast.error("Failed to add book.");
         return;
       }
       e.target.reset();
 
     } catch (error) {
-      toast.error("An error occurred while adding the book.");
     }
   };
 
@@ -53,17 +60,14 @@ export default function AddBookForm() {
 
   return (
     <div className="min-h-screen px-4 py-10 sm:px-8">
-
       <h1 className="text-center text-3xl font-bold p-4 pb-20 text-[#07883f]">
         Add A Book To The Library
       </h1>
 
       <div className="mx-auto w-full max-w-3xl">
-
         <form onSubmit={handleSubmit} className="space-y-6">
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
             <div>
               <label className={labelStyle}>Book Title</label>
               <input
@@ -83,14 +87,11 @@ export default function AddBookForm() {
                 required
               />
             </div>
-
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
             <div>
               <label className={labelStyle}>Category</label>
-
               <select
                 name="category"
                 className={inputStyle + " bg-white text-black"}
@@ -106,7 +107,6 @@ export default function AddBookForm() {
 
             <div>
               <label className={labelStyle}>Total Copies</label>
-
               <input
                 type="number"
                 name="totalCopies"
@@ -115,14 +115,12 @@ export default function AddBookForm() {
                 required
               />
             </div>
-
           </div>
 
           <div>
             <label className={labelStyle}>Book Image URL</label>
-
             <input
-              type="text"
+              type="url"
               name="bookImage"
               placeholder="Image URL"
               className={inputStyle}
@@ -131,7 +129,6 @@ export default function AddBookForm() {
 
           <div>
             <label className={labelStyle}>Short Description</label>
-
             <textarea
               name="description"
               rows="3"
@@ -140,42 +137,40 @@ export default function AddBookForm() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
             <div>
               <label className={labelStyle}>User Name</label>
-
               <input
                 type="text"
                 name="userName"
-                value="john"
+                value={user?.name || ""}
                 readOnly
+                placeholder={isPending ? "Loading..." : "User name"}
                 className={`${inputStyle} cursor-not-allowed bg-[#f1e9dc]`}
               />
             </div>
 
             <div>
               <label className={labelStyle}>User Email</label>
-
               <input
                 type="email"
                 name="userEmail"
-                value="jhon@gmail.com"
+                value={user?.email || ""}
                 readOnly
+                placeholder={isPending ? "Loading..." : "User email"}
                 className={`${inputStyle} cursor-not-allowed bg-[#f1e9dc]`}
               />
             </div>
-
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary w-full rounded-xl px-4 py-3 font-semibold text-[18px] text-white transition active:scale-[0.99]"
+            disabled={isPending || !user}
+            className="btn btn-primary w-full rounded-xl px-4 py-3 font-semibold text-[18px] text-white transition active:scale-[0.99] disabled:opacity-50"
           >
             Add Book
           </button>
 
         </form>
-
       </div>
     </div>
   );
